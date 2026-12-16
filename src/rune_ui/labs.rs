@@ -1013,6 +1013,9 @@ fn rows(ui: &Ui) -> Vec<Row> {
         // Windows's keyboard hook holds a modifier-only shortcut through a
         // joining key.
         rows.push(row(Feature::HoldThroughKeys, Some(&KEYBOARD)));
+        // The dictation shortcut first focuses WorkBuddy's chat input, so
+        // speech lands there instead of whatever app was in front.
+        rows.push(row(Feature::WorkbuddyVoiceControl, Some(&KEYBOARD)));
     }
     // Another shortcut dictates exactly like the main one, on every OS (#627).
     rows.push(row(Feature::SecondDictationShortcut, Some(&KEYBOARD)));
