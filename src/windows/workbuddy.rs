@@ -20,8 +20,8 @@ use windows::Win32::UI::Accessibility::{
     TreeScope_Children, UIA_EditControlTypeId,
 };
 use windows::Win32::UI::WindowsAndMessaging::{
-    EnumWindows, FindWindowW, GetForegroundWindow, GetWindowTextLengthW, GetWindowTextW,
-    GetWindowThreadProcessId, IsIconic, SW_RESTORE, SetForegroundWindow, ShowWindow,
+    EnumWindows, FindWindowW, GetForegroundWindow, GetWindowRect, GetWindowTextLengthW,
+    GetWindowTextW, GetWindowThreadProcessId, IsIconic, SW_RESTORE, SetForegroundWindow, ShowWindow,
 };
 use windows::core::BOOL;
 
@@ -55,6 +55,19 @@ fn focus_inner(window_title: &str) -> Option<()> {
     // Electron exposes its accessibility tree only after it has been touched;
     // give the window a beat to settle after activation.
     thread::sleep(Duration::from_millis(250));
+
+    // The WorkBuddy window can live on any monitor. Screen coordinates alone
+    // are meaningless there (a window on the second monitor starts at x=1920
+    // or negative x), so build every test in *window-relative* coordinates.
+    let mut window = RECT {
+        left: 0,
+        top: 0,
+        right: 0,
+        bottom: 0,
+    };
+    unsafe { GetWindowRect(hwnd, &mut window) }.ok()?;
+    let window_left = window.left;
+    let window_width = (window.right - window.left).max(1);
 
     // COM is initialized on this thread; plain UIA COM calls.
     unsafe {
@@ -95,11 +108,17 @@ fn focus_inner(window_title: &str) -> Option<()> {
                 {
                     let width = right - left;
                     let height = bottom - top;
+                    // Where this Edit sits inside the window, independent of
+                    // which monitor the window is on. A hardcoded screen x
+                    // (e.g. 1100) silently fails on a second monitor whose
+                    // coordinates start at 1920 (or go negative on a left one).
+                    let relative_left = left - window_left;
                     // The chat composer: a wide, reasonably tall Edit in the
-                    // left portion, excluding the right-hand code editor.
+                    // left portion of the window, excluding the right-hand
+                    // code editor. Keep the lowest such Edit (the composer).
                     if width > 400
                         && height > 30
-                        && left < 1100
+                        && relative_left < window_width * 3 / 5
                         && best
                             .as_ref()
                             .is_none_or(|(_, best_top)| top > *best_top)
