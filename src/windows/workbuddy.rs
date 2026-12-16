@@ -15,11 +15,9 @@ use windows::Win32::Foundation::{FALSE, HWND, LPARAM, RECT, TRUE};
 use windows::Win32::System::Com::{
     CLSCTX_INPROC_SERVER, COINIT_MULTITHREADED, CoCreateInstance, CoInitializeEx, CoUninitialize,
 };
-use windows::Win32::System::Variant::{VARIANT, VARIANT_0, VARIANT_0_0, VARIANT_0_0_0, VT_I4};
 use windows::Win32::UI::Accessibility::{
     CUIAutomation, IUIAutomation, IUIAutomationCondition, IUIAutomationElement,
-    IUIAutomationElementArray, TreeScope_Descendants, UIA_ControlTypePropertyId,
-    UIA_EditControlTypeId,
+    TreeScope_Children, UIA_EditControlTypeId,
 };
 use windows::Win32::UI::WindowsAndMessaging::{
     EnumWindows, FindWindowW, GetForegroundWindow, GetWindowTextLengthW, GetWindowTextW,
@@ -62,55 +60,60 @@ fn focus_inner(window_title: &str) -> Option<()> {
     unsafe {
         let automation: IUIAutomation =
             CoCreateInstance(&CUIAutomation, None, CLSCTX_INPROC_SERVER).ok()?;
-        let edit_type = VARIANT {
-            Anonymous: VARIANT_0 {
-                Anonymous: std::mem::ManuallyDrop::new(VARIANT_0_0 {
-                    vt: VT_I4,
-                    wReserved1: 0,
-                    wReserved2: 0,
-                    wReserved3: 0,
-                    Anonymous: VARIANT_0_0_0 {
-                        lVal: UIA_EditControlTypeId.0,
-                    },
-                }),
-            },
-        };
-        let condition: IUIAutomationCondition = automation
-            .CreatePropertyCondition(UIA_ControlTypePropertyId, &edit_type)
-            .ok()?;
+        // UIA's GetChildren() is FindAll(TreeScope_Children, trueCondition).
+        let true_condition: IUIAutomationCondition = automation.CreateTrueCondition().ok()?;
 
-        // Wake the tree a few times: the first walks of an Electron app can
-        // return no edits until accessibility is live. Keep the widest,
-        // lowest edit in the left (chat) half of the window.
+        // Electron/Chromium builds its accessibility tree lazily: a plain
+        // FindAll(Descendants) often returns the shallow shell with no edits.
+        // Walking children level by level *touches* each element and is what
+        // wakes the tree (the standalone helper uses the same technique).
+        // Keep the widest, lowest wide Edit in the left (chat) half.
         let mut best: Option<(IUIAutomationElement, i32)> = None;
         for _ in 0..4 {
+            best = None;
             let root = automation.ElementFromHandle(hwnd).ok()?;
-            let edits: IUIAutomationElementArray =
-                root.FindAll(TreeScope_Descendants, &condition).ok()?;
-            let count = edits.Length().ok()?;
-            for index in 0..count {
-                let Ok(element) = edits.GetElement(index) else {
-                    continue;
-                };
-                let Ok(RECT {
-                    left,
-                    top,
-                    right,
-                    bottom,
-                }) = element.CurrentBoundingRectangle()
-                else {
-                    continue;
-                };
-                let width = right - left;
-                let height = bottom - top;
-                // The chat composer: a wide, reasonably tall Edit in the left
-                // portion, excluding the right-hand code editor.
-                if width > 400
-                    && height > 30
-                    && left < 1100
-                    && best.as_ref().is_none_or(|(_, best_top)| top > *best_top)
+            let mut stack: Vec<IUIAutomationElement> = vec![root];
+            let mut touched = 0_usize;
+            while let Some(element) = stack.pop() {
+                touched += 1;
+                if touched > 8000 {
+                    break;
+                }
+                // Only Edit controls can hold the caret.
+                let is_edit = element
+                    .CurrentControlType()
+                    .map(|t| t == UIA_EditControlTypeId)
+                    .unwrap_or(false);
+                // Collect this element's rectangle before descending.
+                if is_edit
+                    && let Ok(RECT {
+                        left,
+                        top,
+                        right,
+                        bottom,
+                    }) = element.CurrentBoundingRectangle()
                 {
-                    best = Some((element, top));
+                    let width = right - left;
+                    let height = bottom - top;
+                    // The chat composer: a wide, reasonably tall Edit in the
+                    // left portion, excluding the right-hand code editor.
+                    if width > 400
+                        && height > 30
+                        && left < 1100
+                        && best
+                            .as_ref()
+                            .is_none_or(|(_, best_top)| top > *best_top)
+                    {
+                        best = Some((element.clone(), top));
+                    }
+                }
+                if let Ok(children) = element.FindAll(TreeScope_Children, &true_condition) {
+                    let n = children.Length().unwrap_or(0);
+                    for index in 0..n {
+                        if let Ok(child) = children.GetElement(index) {
+                            stack.push(child);
+                        }
+                    }
                 }
             }
             if best.is_some() {
