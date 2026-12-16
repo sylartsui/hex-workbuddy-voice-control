@@ -10,6 +10,7 @@ pub(crate) mod paste;
 pub(crate) mod raw_input;
 pub(crate) mod rune;
 pub(crate) mod vulkan;
+pub(crate) mod workbuddy;
 
 use std::io::Write;
 use std::path::{Path, PathBuf};

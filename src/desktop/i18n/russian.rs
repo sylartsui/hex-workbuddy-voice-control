@@ -287,6 +287,8 @@ const TRANSLATIONS: &[(&str, &str)] = &[
     ("Conditions unknown", "Условия неизвестны"),
     ("Speed: upstream figure. Hardware and method unknown.", "Скорость: данные первоисточника. Оборудование и метод неизвестны."),
     ("Second dictation shortcut", "Второе сочетание для диктовки"),
+    ("WorkBuddy voice control", "Голосовое управление WorkBuddy"),
+    ("The dictation shortcut first switches to WorkBuddy and focuses its input box, so your words paste into WorkBuddy instead of the app you were in", "Комбинация для диктовки сначала переключается на WorkBuddy и устанавливает курсор в поле ввода, поэтому ваши слова вставляются в WorkBuddy, а не в предыдущее приложение"),
     ("Another shortcut that dictates like the main one, such as a key on an external keyboard", "Ещё одно сочетание, которое диктует как основное, например клавиша на внешней клавиатуре"),
     ("Smart spacing", "Умные пробелы"),
     ("Add a space before a dictation pasted right after a word", "Добавляет пробел перед диктовкой, вставленной сразу после слова"),

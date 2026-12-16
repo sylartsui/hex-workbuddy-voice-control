@@ -185,6 +185,18 @@ fn general(ui: &Ui, c: &mut Catalog) {
             .about(tr("Dictates like the shortcut above"))
             .keywords("hotkey keybind another extra");
         }
+        if Feature::WorkbuddyVoiceControl.on(&ui.settings) {
+            c.add(
+                g,
+                "workbuddy-voice-control",
+                None,
+                tr_both("WorkBuddy voice control"),
+            )
+            .about(tr(
+                "The dictation shortcut first switches to WorkBuddy and focuses its input box, so your words paste into WorkBuddy instead of the app you were in",
+            ))
+            .keywords("workbuddy voice control dictate focus input");
+        }
         if Feature::ModelSwitchShortcut.on(&ui.settings) {
             c.add(
                 g,

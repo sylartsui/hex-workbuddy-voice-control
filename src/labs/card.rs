@@ -34,6 +34,7 @@ impl Feature {
             Self::NeutralVoice => "Neutral voice",
             Self::PromptRewrite => "Rewrite as a prompt",
             Self::SecondDictationShortcut => "Second dictation shortcut",
+            Self::WorkbuddyVoiceControl => "WorkBuddy voice control",
             Self::TerminalPasteShortcut => "Terminal paste shortcut",
             Self::SmartSpacing => "Smart spacing",
             Self::SpokenSymbols => "Spoken symbols",
@@ -210,6 +211,9 @@ impl Feature {
             }
             Self::SecondDictationShortcut => {
                 "Another shortcut that dictates like the main one, such as a key on an external keyboard"
+            }
+            Self::WorkbuddyVoiceControl => {
+                "The dictation shortcut first switches to WorkBuddy and focuses its input box, so your words paste into WorkBuddy instead of the app you were in"
             }
             Self::TerminalPasteShortcut => {
                 "Another dictation shortcut that always pastes with Ctrl+Shift+V"

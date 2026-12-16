@@ -282,6 +282,8 @@ const TRANSLATIONS: &[(&str, &str)] = &[
     ("Conditions unknown", "A körülmények ismeretlenek"),
     ("Speed: upstream figure. Hardware and method unknown.", "Sebesség: forrásadat. A hardver és a módszer ismeretlen."),
     ("Second dictation shortcut", "Második diktálási billentyűparancs"),
+    ("WorkBuddy voice control", "WorkBuddy hangvezérlés"),
+    ("The dictation shortcut first switches to WorkBuddy and focuses its input box, so your words paste into WorkBuddy instead of the app you were in", "A diktálási billentyűparancs először a WorkBuddy-re vált, és a beviteli mezőbe helyezi a kurzort, így a szavaid a WorkBuddy-be kerülnek a korábbi alkalmazás helyett"),
     ("Another shortcut that dictates like the main one, such as a key on an external keyboard", "Egy másik billentyűparancs, amely úgy diktál, mint a fő, például egy külső billentyűzet gombja"),
     ("Smart spacing", "Intelligens szóközök"),
     ("Add a space before a dictation pasted right after a word", "Szóközt tesz a szó után közvetlenül beillesztett diktálás elé"),

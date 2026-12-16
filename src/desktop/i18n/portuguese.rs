@@ -290,6 +290,8 @@ const TRANSLATIONS: &[(&str, &str)] = &[
     ("Conditions unknown", "Condições desconhecidas"),
     ("Speed: upstream figure. Hardware and method unknown.", "Velocidade: número do projeto original. Hardware e método desconhecidos."),
     ("Second dictation shortcut", "Segundo atalho de ditado"),
+    ("WorkBuddy voice control", "Controle de voz do WorkBuddy"),
+    ("The dictation shortcut first switches to WorkBuddy and focuses its input box, so your words paste into WorkBuddy instead of the app you were in", "O atalho de ditado primeiro muda para o WorkBuddy e foca a caixa de entrada, para que suas palavras sejam coladas no WorkBuddy em vez do aplicativo anterior"),
     ("Another shortcut that dictates like the main one, such as a key on an external keyboard", "Outro atalho que dita como o principal, como uma tecla de um teclado externo"),
     ("Smart spacing", "Espaçamento inteligente"),
     ("Add a space before a dictation pasted right after a word", "Adiciona um espaço antes de um ditado colado logo depois de uma palavra"),

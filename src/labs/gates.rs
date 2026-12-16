@@ -220,6 +220,14 @@ pub fn keep_on_clipboard() -> bool {
     feature_on(Feature::KeepOnClipboard)
 }
 
+/// WorkBuddy voice control: focus WorkBuddy's chat input when a dictation
+/// shortcut starts, so the transcript pastes there on release (Windows; read
+/// as each shortcut capture starts).
+#[cfg_attr(not(target_os = "windows"), allow(dead_code))]
+pub fn workbuddy_voice_control() -> bool {
+    feature_on(Feature::WorkbuddyVoiceControl)
+}
+
 /// When dictating into the OpenCode desktop app, paste the dictation's audio
 /// alongside the words without saving anything to disk (macOS; read as a
 /// capture is submitted and again as its paste commits).

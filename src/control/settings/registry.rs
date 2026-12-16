@@ -695,6 +695,11 @@ pub(super) const KEYS: &[Key] = &[
         "Labs: second_dictation_hotkey dictates like the dictation shortcut",
     ),
     key(
+        "labs.workbuddy_voice_control",
+        Kind::Bool,
+        "Labs: the dictation shortcut focuses WorkBuddy's input box before dictating",
+    ),
+    key(
         "labs.model_switch_shortcut",
         Kind::Bool,
         "Labs: model_switch_hotkey swaps the dictation model with model_switch_other, and back",

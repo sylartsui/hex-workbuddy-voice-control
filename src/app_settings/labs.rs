@@ -229,6 +229,9 @@ pub struct LabsSettings {
     pub skip_short_rewrites: bool,
     /// `second_dictation_hotkey` dictates like the dictation shortcut (issue 627).
     pub second_dictation_shortcut: bool,
+    /// With WorkBuddy voice control on, the dictation shortcut first focuses
+    /// WorkBuddy's chat input, so the transcript pastes there on release (Windows).
+    pub workbuddy_voice_control: bool,
     /// Up to four more dictation shortcuts, each with its own activation
     /// mode (`extra_dictation_hotkeys`, macOS).
     pub more_dictation_shortcuts: bool,
@@ -757,6 +760,7 @@ impl Default for LabsSettings {
             prompt_rewrite: false,
             skip_short_rewrites: false,
             second_dictation_shortcut: false,
+            workbuddy_voice_control: false,
             more_dictation_shortcuts: false,
             shortcut_picks_mode: false,
             terminal_paste_shortcut: false,

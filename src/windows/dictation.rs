@@ -709,6 +709,15 @@ pub fn run(
                 // microphone's does. A failed stream keeps its backoff, but
                 // the press asks for the microphone now.
                 HotkeyAction::Start if phase.is_idle() => {
+                    // Labs › WorkBuddy voice control: bring WorkBuddy forward
+                    // and focus its chat input so the transcript pastes there
+                    // on release. Fire-and-forget on its own thread; the UIA
+                    // walk must not stall this capture loop.
+                    if crate::labs::workbuddy_voice_control() {
+                        crate::windows::workbuddy::focus_async(
+                            crate::windows::workbuddy::DEFAULT_WINDOW_TITLE.to_string(),
+                        );
+                    }
                     // The window in front now, where a paste returns if the
                     // desktop or a taskbar is in front when it is sent.
                     let return_to = crate::windows::paste::CaptureWindow::read();

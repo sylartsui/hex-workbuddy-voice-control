@@ -282,6 +282,8 @@ const TRANSLATIONS: &[(&str, &str)] = &[
     ("Conditions unknown", "Koşullar bilinmiyor"),
     ("Speed: upstream figure. Hardware and method unknown.", "Hız: kaynağın bildirdiği değer. Donanım ve yöntem bilinmiyor."),
     ("Second dictation shortcut", "İkinci dikte kısayolu"),
+    ("WorkBuddy voice control", "WorkBuddy sesli kontrol"),
+    ("The dictation shortcut first switches to WorkBuddy and focuses its input box, so your words paste into WorkBuddy instead of the app you were in", "Dikte kısayolu önce WorkBuddy'ye geçer ve giriş kutusuna odaklanır, böylece sözlerin önceki uygulama yerine WorkBuddy'ye yapıştırılır"),
     ("Another shortcut that dictates like the main one, such as a key on an external keyboard", "Ana kısayol gibi dikte eden başka bir kısayol, örneğin harici klavyedeki bir tuş"),
     ("Smart spacing", "Akıllı boşluk"),
     ("Add a space before a dictation pasted right after a word", "Bir kelimenin hemen ardından yapıştırılan diktenin önüne boşluk ekle"),

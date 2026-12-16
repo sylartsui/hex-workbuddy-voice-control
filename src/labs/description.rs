@@ -76,6 +76,9 @@ impl Feature {
             Self::SecondDictationShortcut => {
                 "Another shortcut that dictates like the main one (second_dictation_hotkey), such as a key on an external keyboard"
             }
+            Self::WorkbuddyVoiceControl => {
+                "The dictation shortcut first brings WorkBuddy forward and puts the caret in its input, so speech lands there"
+            }
             Self::MoreDictationShortcuts => {
                 "Up to four more shortcuts that dictate like the main one, each with its own binding and activation mode (extra_dictation_hotkeys)"
             }

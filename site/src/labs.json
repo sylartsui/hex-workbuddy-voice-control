@@ -1335,6 +1335,17 @@
       ],
       "summary": "While a meeting records, Hex leaves your microphone out of it while you dictate. The call's audio keeps recording.",
       "title": "Leave dictation out of meetings"
+    },
+    {
+      "added": "2026-12-16",
+      "group": "shortcuts",
+      "groupTitle": "Shortcuts",
+      "id": "workbuddy-voice-control",
+      "oses": [
+        "windows"
+      ],
+      "summary": "The dictation shortcut first switches to WorkBuddy and focuses its input box, so your words paste into WorkBuddy instead of the app you were in",
+      "title": "WorkBuddy voice control"
     }
   ]
 }
