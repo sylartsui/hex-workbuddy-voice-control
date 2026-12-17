@@ -22,6 +22,8 @@ pub enum HotkeySlot {
     CaptureReplay,
     /// Labs › Second dictation shortcut.
     SecondDictation,
+    /// Labs › WorkBuddy voice control shortcut (Windows).
+    Workbuddy,
     /// Labs › Model switch shortcut.
     ModelSwitch,
     /// Labs › Meeting shortcut.
@@ -110,6 +112,17 @@ impl HotkeySlot {
                     && s.second_dictation_hotkey
                         .as_ref()
                         .is_some_and(|b| cfg!(target_os = "macos") || b.key.is_some())
+            },
+        },
+        SlotDescriptor {
+            slot: Self::Workbuddy,
+            key: "workbuddy_hotkey",
+            get: |s| s.workbuddy_hotkey.as_ref(),
+            set: |s, b| s.workbuddy_hotkey = Some(b),
+            reset: |s| s.workbuddy_hotkey = Some(HotkeyBinding::workbuddy_default()),
+            clear: Some(|s| s.workbuddy_hotkey = None),
+            reserved_against: |s, _| {
+                cfg!(target_os = "windows") && s.labs.workbuddy_voice_control
             },
         },
         SlotDescriptor {

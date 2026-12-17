@@ -277,6 +277,10 @@ struct CallbackState {
     second: Option<WindowsHotkey>,
     second_trigger_vk: Option<u32>,
     second_trigger_down: bool,
+    /// Labs › WorkBuddy voice control's own shortcut, bound and on.
+    workbuddy: Option<WindowsHotkey>,
+    workbuddy_trigger_vk: Option<u32>,
+    workbuddy_trigger_down: bool,
     /// Labs › Model switch shortcut, while the lab is on and it is bound.
     model_switch: Option<WindowsHotkey>,
     model_switch_vk: Option<u32>,
@@ -357,6 +361,9 @@ impl CallbackState {
                 (self.terminal_paste_trigger_vk, self.terminal_paste.as_ref())
             }
             DictationFlavour::Second => (self.second_trigger_vk, self.second.as_ref()),
+            DictationFlavour::Workbuddy => {
+                (self.workbuddy_trigger_vk, self.workbuddy.as_ref())
+            }
             DictationFlavour::Normal => return None,
         };
         let trigger_down = self.second_trigger_down(flavour);
@@ -405,6 +412,7 @@ impl CallbackState {
             DictationFlavour::Raw => self.raw_trigger_down,
             DictationFlavour::TerminalPaste => self.terminal_paste_trigger_down,
             DictationFlavour::Second => self.second_trigger_down,
+            DictationFlavour::Workbuddy => self.workbuddy_trigger_down,
             DictationFlavour::Normal => false,
         }
     }
@@ -414,6 +422,7 @@ impl CallbackState {
             DictationFlavour::Raw => self.raw_trigger_down = down,
             DictationFlavour::TerminalPaste => self.terminal_paste_trigger_down = down,
             DictationFlavour::Second => self.second_trigger_down = down,
+            DictationFlavour::Workbuddy => self.workbuddy_trigger_down = down,
             DictationFlavour::Normal => {}
         }
     }
@@ -447,6 +456,7 @@ pub(crate) fn set_capture_inhibited(inhibited: bool) {
         state.raw_trigger_down = false;
         state.terminal_paste_trigger_down = false;
         state.second_trigger_down = false;
+        state.workbuddy_trigger_down = false;
         // The hook passes every key while inhibited, so a release during the
         // capture never reaches these flags: left set, the next press would
         // read as that release and be swallowed (#3253).
@@ -512,6 +522,7 @@ impl WindowsHotkeyMonitor {
         raw: Option<WindowsHotkey>,
         terminal_paste: Option<WindowsHotkey>,
         second: Option<WindowsHotkey>,
+        workbuddy: Option<WindowsHotkey>,
         model_switch: Option<WindowsHotkey>,
         meeting: Option<WindowsHotkey>,
         annotate: Option<WindowsHotkey>,
@@ -534,6 +545,8 @@ impl WindowsHotkeyMonitor {
         let terminal_paste_trigger_vk =
             chord_virtual_key(terminal_paste.as_ref(), "Terminal paste shortcut")?;
         let second_trigger_vk = chord_virtual_key(second.as_ref(), "Second dictation shortcut")?;
+        let workbuddy_trigger_vk =
+            chord_virtual_key(workbuddy.as_ref(), "WorkBuddy voice control shortcut")?;
         let model_switch_vk = chord_virtual_key(model_switch.as_ref(), "Model switch shortcut")?;
         let meeting_vk = chord_virtual_key(meeting.as_ref(), "Meeting shortcut")?;
         let annotate_trigger_vk = chord_virtual_key(annotate.as_ref(), "Annotate")?;
@@ -558,6 +571,9 @@ impl WindowsHotkeyMonitor {
             second,
             second_trigger_vk,
             second_trigger_down: false,
+            workbuddy,
+            workbuddy_trigger_vk,
+            workbuddy_trigger_down: false,
             model_switch,
             model_switch_vk,
             model_switch_down: false,
@@ -1061,13 +1077,15 @@ fn process_button(
                 state.drawing_escape_down = is_down;
                 return Handled::own(Disposition::Suppress);
             }
-            // Dictate without processing, Labs › Terminal paste, and Labs ›
-            // Second dictation: key chords held, locked, and finished like the
-            // dictation key, each owning the capture it starts.
+            // Dictate without processing, Labs › Terminal paste, Labs ›
+            // Second dictation, and Labs › WorkBuddy voice control: key chords
+            // held, locked, and finished like the dictation key, each owning
+            // the capture it starts.
             for flavour in [
                 DictationFlavour::Raw,
                 DictationFlavour::TerminalPaste,
                 DictationFlavour::Second,
+                DictationFlavour::Workbuddy,
             ] {
                 if let Some(disposition) = state.second_dictation(vk, is_down, is_up, time, flavour)
                 {
@@ -1564,6 +1582,9 @@ mod tests {
             second: None,
             second_trigger_vk: None,
             second_trigger_down: false,
+            workbuddy: None,
+            workbuddy_trigger_vk: None,
+            workbuddy_trigger_down: false,
             model_switch: None,
             model_switch_vk: None,
             model_switch_down: false,

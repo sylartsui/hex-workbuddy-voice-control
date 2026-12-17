@@ -43,6 +43,8 @@ pub(super) fn slot_of(target: ShortcutTarget) -> HotkeySlot {
         #[cfg(all(hex_capture, target_os = "macos"))]
         ShortcutTarget::CaptureReplay => HotkeySlot::CaptureReplay,
         ShortcutTarget::SecondDictation => HotkeySlot::SecondDictation,
+        #[cfg(target_os = "windows")]
+        ShortcutTarget::Workbuddy => HotkeySlot::Workbuddy,
         ShortcutTarget::ModelSwitch => HotkeySlot::ModelSwitch,
         ShortcutTarget::Meeting => HotkeySlot::Meeting,
         #[cfg(target_os = "macos")]
@@ -80,6 +82,11 @@ pub(crate) fn shortcut_rule(slot: HotkeySlot, binding: &HotkeyBinding) -> Result
         // OS, so Windows and Linux require a key and macOS keeps accepting a
         // shortcut without one.
         HotkeySlot::SecondDictation => ShortcutTarget::SecondDictation,
+        // Labs › WorkBuddy voice control: its own shortcut's rules on Windows.
+        #[cfg(target_os = "windows")]
+        HotkeySlot::Workbuddy => ShortcutTarget::Workbuddy,
+        #[cfg(not(target_os = "windows"))]
+        HotkeySlot::Workbuddy => ShortcutTarget::Dictation,
         // Labs › Model switch shortcut: its own shortcut's rules on every
         // OS. Every OS matches it as a key press, so the recorder requires a
         // key on macOS too.

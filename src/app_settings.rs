@@ -248,6 +248,10 @@ pub struct UpdateSettings {
     /// build time), else `dev` for a dev version, else its install's channel.
     /// Another channel than the build's is a switch the user confirms.
     pub channel: Option<UpdateChannel>,
+    /// Whether Hex may check for and install updates. Off by default: a
+    /// locally built copy keeps its own features instead of being replaced
+    /// by the official release on the next launch.
+    pub auto_update: bool,
 }
 
 #[derive(Clone, Copy, Debug, Default, Deserialize, Eq, PartialEq, Serialize)]
@@ -357,6 +361,10 @@ pub struct AppSettings {
     /// exactly as `dictation_hotkey` does. Unbound by default and ignored
     /// while its Labs toggle is off.
     pub second_dictation_hotkey: Option<HotkeyBinding>,
+    /// Labs › WorkBuddy voice control: the dedicated shortcut that focuses
+    /// WorkBuddy's input before dictating. Unbound by default and ignored
+    /// while its Labs toggle is off.
+    pub workbuddy_hotkey: Option<HotkeyBinding>,
     /// Labs › More dictation shortcuts (macOS): up to
     /// [`MAX_EXTRA_DICTATION_SHORTCUTS`] more, each with its own binding and
     /// activation mode. Saved rows stay while the Lab is off but never
@@ -538,6 +546,7 @@ impl Default for AppSettings {
             translate_target: DEFAULT_TRANSLATE_TARGET.to_owned(),
             translate_speak: true,
             second_dictation_hotkey: None,
+            workbuddy_hotkey: Some(HotkeyBinding::workbuddy_default()),
             model_switch_other: None,
             model_switch_hotkey: None,
             extra_dictation_hotkeys: Vec::new(),
@@ -1196,6 +1205,21 @@ impl AppSettings {
             .as_ref()
             .filter(|binding| cfg!(target_os = "macos") || binding.key.is_some())
             .filter(|binding| !self.hotkey_in_use(HotkeySlot::SecondDictation, binding))
+    }
+
+    /// Labs › WorkBuddy voice control's binding while it takes effect: the
+    /// toggle on, Windows, bound with a key, and sharing no key with another
+    /// active shortcut. Otherwise Hex matches, suppresses, and registers
+    /// nothing for it.
+    #[cfg_attr(not(target_os = "windows"), allow(dead_code))]
+    pub fn active_workbuddy_hotkey(&self) -> Option<&HotkeyBinding> {
+        if !cfg!(target_os = "windows") || !self.labs.workbuddy_voice_control {
+            return None;
+        }
+        self.workbuddy_hotkey
+            .as_ref()
+            .filter(|binding| binding.key.is_some())
+            .filter(|binding| !self.hotkey_in_use(HotkeySlot::Workbuddy, binding))
     }
 
     /// Labs › Model switch shortcut's binding while it takes effect: its

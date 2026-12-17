@@ -31,11 +31,39 @@ pub(crate) const DEFAULT_WINDOW_TITLE: &str = "WorkBuddy";
 
 /// Spawns the focus work on its own thread so a slow UIA walk never stalls the
 /// dictation loop. The short delay is covered by the person starting to speak
-/// before they release the shortcut.
+/// before they release the shortcut. When the window or its input box can't
+/// be found, tells the user with a message box instead of failing silently.
 pub(crate) fn focus_async(window_title: String) {
     thread::spawn(move || {
-        let _ = focus(&window_title);
+        if focus(&window_title).is_none() {
+            notify_input_not_found(&window_title);
+        }
     });
+}
+
+/// A Windows message box telling the user why their WorkBuddy dictation had
+/// nowhere to land. Kept on the worker thread: it must never block the
+/// dictation loop, and its strings are plain UTF-16 that outlive the call.
+fn notify_input_not_found(window_title: &str) {
+    use windows::Win32::UI::WindowsAndMessaging::{MB_ICONWARNING, MB_OK, MessageBoxW};
+    let wide = |text: &str| {
+        text.encode_utf16()
+            .chain(std::iter::once(0))
+            .collect::<Vec<u16>>()
+    };
+    let title = wide("Hex - WorkBuddy voice control");
+    let text = wide(&format!(
+        "Couldn't find the {window_title} input box.\n\nOpen WorkBuddy and make sure its chat input is visible, then try again."
+    ));
+    // SAFETY: both strings are NUL-terminated UTF-16 buffers that live for the call.
+    unsafe {
+        MessageBoxW(
+            None,
+            windows::core::PCWSTR(text.as_ptr()),
+            windows::core::PCWSTR(title.as_ptr()),
+            MB_OK | MB_ICONWARNING,
+        );
+    }
 }
 
 /// Brings WorkBuddy forward and puts the text caret in its chat input.

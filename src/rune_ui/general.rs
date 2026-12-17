@@ -102,6 +102,20 @@ fn basics_rows(ui: &Ui, p: Paint, layer: &mut Vec<El>) -> Vec<CardRow> {
                 None,
             ));
         }
+        // Labs › WorkBuddy voice control: its own shortcut that focuses the
+        // WorkBuddy input before dictating (Windows).
+        #[cfg(target_os = "windows")]
+        if crate::labs::Feature::WorkbuddyVoiceControl.on(&ui.settings) {
+            rows.extend(shortcut_rows(
+                ui,
+                p,
+                "workbuddy-shortcut",
+                &KEYBOARD,
+                tr("WorkBuddy voice control"),
+                ShortcutTarget::Workbuddy,
+                None,
+            ));
+        }
         // Labs › Model switch shortcut: one key that swaps dictation to the
         // other speech model and language, and back.
         if crate::labs::Feature::ModelSwitchShortcut.on(&ui.settings) {
@@ -1095,6 +1109,23 @@ pub(super) fn application(ui: &Ui, p: Paint, layer: &mut Vec<El>) -> Vec<CardRow
         },
         layer,
     ));
+    // Automatic updates: off by default so a locally built copy keeps its
+    // own features instead of being replaced by an official release.
+    rows.push(
+        icon_toggle_row(
+            p,
+            "auto-update",
+            &REFRESH,
+            tr("Automatic updates"),
+            None,
+            settings.updates.auto_update,
+            |ui: &mut Ui| {
+                let enabled = !ui.settings.updates.auto_update;
+                ui.update(|settings| settings.updates.auto_update = enabled);
+            },
+        )
+        .into(),
+    );
     if s::updates_itself(ui) && v2 {
         rows.push(page_v2::dev_builds_row(ui, p));
     } else if s::updates_itself(ui) {

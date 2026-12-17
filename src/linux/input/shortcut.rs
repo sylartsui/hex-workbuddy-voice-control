@@ -50,6 +50,10 @@ impl Shortcut {
             Self::RawDictation => Some(DictationFlavour::Raw),
             Self::TerminalPaste => Some(DictationFlavour::TerminalPaste),
             Self::SecondDictation => Some(DictationFlavour::Second),
+            // WorkBuddy voice control is Windows-only; no Linux shortcut
+            // starts that flavour, but map it to plain dictation for the
+            // shared enum's sake.
+            DictationFlavour::Workbuddy => Some(DictationFlavour::Normal),
             Self::PasteLast
             | Self::TypedText
             | Self::Capture
@@ -85,6 +89,8 @@ impl Shortcut {
             DictationFlavour::Raw => Self::RawDictation,
             DictationFlavour::TerminalPaste => Self::TerminalPaste,
             DictationFlavour::Second => Self::SecondDictation,
+            // WorkBuddy voice control never registers a Linux shortcut.
+            DictationFlavour::Workbuddy => Self::Dictation,
         }
     }
 

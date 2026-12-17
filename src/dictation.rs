@@ -122,6 +122,10 @@ pub enum DictationFlavour {
     /// like the dictation shortcut. It is its own owner, so neither
     /// shortcut finishes or double-taps the other's capture.
     Second,
+    /// Labs › WorkBuddy voice control: its own dictation shortcut that first
+    /// focuses WorkBuddy's input box, then dictates like the main shortcut.
+    /// It is its own capture owner, like Second. Windows only.
+    Workbuddy,
 }
 
 #[cfg_attr(not(any(target_os = "windows", target_os = "linux")), allow(dead_code))]

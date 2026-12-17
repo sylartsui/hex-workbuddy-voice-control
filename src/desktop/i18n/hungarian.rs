@@ -1491,4 +1491,5 @@ const TRANSLATIONS: &[(&str, &str)] = &[
     ("Suggested", "Javasolt"),
     ("Recent", "Legutóbbi"),
     ("Search sessions…", "Munkamenetek keresése…"),
+    ("Automatic updates", "Automatikus frissítések"),
 ];

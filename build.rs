@@ -228,7 +228,8 @@ fn build_version() -> String {
         return named;
     }
     if version != "0.0.0" {
-        return version;
+        // This fork reports its own build suffix (3.8.1.ST).
+        return format!("{version}.ST");
     }
     let git = |args: &[&str]| {
         Command::new("git")

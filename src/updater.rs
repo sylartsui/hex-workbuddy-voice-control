@@ -517,7 +517,10 @@ pub struct Updater {
 impl Updater {
     pub fn start() -> Self {
         let method = platform::method();
-        let disabled = if option_env!("HEX_TEST_BUILD") == Some("1") || updates_off_by_env() {
+        let disabled = if option_env!("HEX_TEST_BUILD") == Some("1")
+            || updates_off_by_env()
+            || updates_off_by_settings()
+        {
             Some(DesktopUpdateStatus::Unavailable)
         } else if crate::app_paths::is_local_build() {
             Some(DesktopUpdateStatus::SourceBuild)
@@ -721,6 +724,28 @@ impl Updater {
 /// must stay quiet, such as benchmarks (docs/perf.md).
 fn updates_off_by_env() -> bool {
     std::env::var_os("HEX_DISABLE_UPDATES").is_some_and(|value| value == "1")
+}
+
+/// Labs-style user switch persisted in settings.json, read once at startup
+/// like the managed policy. `updates.auto_update` defaults to false, so a
+/// build (especially a local one carrying extra features) never silently
+/// replaces itself with an official release. Reading the file directly keeps
+/// `Updater::start` callable before the host has loaded its settings.
+fn updates_off_by_settings() -> bool {
+    let Ok(path) = crate::app_settings::path() else {
+        return true;
+    };
+    let Ok(text) = std::fs::read_to_string(path) else {
+        return true;
+    };
+    let Ok(value) = serde_json::from_str::<serde_json::Value>(&text) else {
+        return true;
+    };
+    !value
+        .get("updates")
+        .and_then(|updates| updates.get("auto_update"))
+        .and_then(|enabled| enabled.as_bool())
+        .unwrap_or(false)
 }
 
 /// Whether an administrator turned updates off (`DisableUpdates`), read

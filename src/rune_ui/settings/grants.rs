@@ -64,6 +64,9 @@ pub(in crate::rune_ui) fn portal_grant(
         ShortcutTarget::SecondDictation => "Second dictation shortcut",
         #[cfg(not(target_os = "linux"))]
         ShortcutTarget::SecondDictation => return None,
+        // WorkBuddy voice control has no shortcuts portal on Windows.
+        #[cfg(target_os = "windows")]
+        ShortcutTarget::Workbuddy => return None,
         // Only Linux registers it with the desktop's shortcuts portal.
         #[cfg(target_os = "linux")]
         ShortcutTarget::ModelSwitch => "Model switch shortcut",

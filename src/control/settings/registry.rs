@@ -212,6 +212,12 @@ pub(super) const KEYS: &[Key] = &[
          none (the default) turns it off",
     ),
     optional(
+        "workbuddy_hotkey",
+        Kind::Shortcut(HotkeySlot::Workbuddy),
+        "Labs: the dedicated shortcut that focuses WorkBuddy's input before dictating \
+         (with labs.workbuddy_voice_control; Windows needs a key); none turns it off",
+    ),
+    optional(
         "model_switch_hotkey",
         Kind::Shortcut(HotkeySlot::ModelSwitch),
         "Labs: the shortcut that swaps dictation to the other speech model and language, \
@@ -1407,6 +1413,11 @@ pub(super) const KEYS: &[Key] = &[
         "updates.channel",
         Kind::Choice(&["stable", "dev"]),
         "Update channel; none follows the build (dev builds use dev, others stable)",
+    ),
+    key(
+        "updates.auto_update",
+        Kind::Bool,
+        "Whether Hex may check for and install updates; off by default",
     ),
 ];
 

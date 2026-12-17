@@ -866,6 +866,27 @@ impl HotkeyBinding {
         binding
     }
 
+    /// Ctrl+Alt+J on Windows (the key the WorkBuddy workflow used before it
+    /// had its own shortcut); Option-Shift+J on macOS. The Lab is off by
+    /// default, so this only registers once the person turns it on.
+    pub fn workbuddy_default() -> Self {
+        #[cfg(target_os = "macos")]
+        let binding = Self {
+            modifiers: HotkeyModifiers {
+                option: Some(ModifierSide::Either),
+                shift: Some(ModifierSide::Either),
+                ..Default::default()
+            },
+            key: Some(HotkeyKey {
+                code: 38,
+                label: "J".into(),
+            }),
+        };
+        #[cfg(not(target_os = "macos"))]
+        let binding = Self::chord(HotkeyModifiers::control_option(), "j");
+        binding
+    }
+
     /// Escape, with no modifier.
     pub fn cancel_default() -> Self {
         #[cfg(target_os = "macos")]

@@ -397,6 +397,8 @@ fn general(ui: &Ui, c: &mut Catalog) {
         tr_both("Interface language"),
     )
     .keywords("ui language translation locale display");
+    c.add(g, "auto-update", application, tr_both("Automatic updates"))
+        .keywords("auto update updates automatic version release on off");
     if settings::updates_itself(ui) {
         c.add(g, "update-channel", application, tr_both("Update channel"))
             .keywords("stable beta dev updates version release");

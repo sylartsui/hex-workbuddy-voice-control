@@ -1129,4 +1129,5 @@ pub(super) const TRANSLATIONS: &[(&str, [&str; 6])] = &[
     ("Suggested", ["Proponowane", "建议", "候補", "Vorschläge", "Sugerencias", "Запропоновані"]),
     ("Recent", ["Ostatnie", "最近", "最近", "Zuletzt", "Recientes", "Нещодавні"]),
     ("Search sessions…", ["Szukaj sesji…", "搜索会话…", "セッションを検索…", "Sitzungen suchen…", "Buscar sesiones…", "Шукати сесії…"]),
+    ("Automatic updates", ["Automatyczne aktualizacje", "自动更新", "自動更新", "Automatische Updates", "Actualizaciones automáticas", "Автоматичні оновлення"]),
 ];

@@ -122,6 +122,8 @@ pub struct WindowsDictationConfig {
     pub terminal_paste_hotkey: Option<WindowsHotkey>,
     /// Labs › Second dictation shortcut, while the lab is on and it is bound.
     pub second_dictation_hotkey: Option<WindowsHotkey>,
+    /// Labs › WorkBuddy voice control shortcut, while on and bound.
+    pub workbuddy_hotkey: Option<WindowsHotkey>,
     /// Labs › Model switch shortcut, while the lab is on and it is bound.
     pub model_switch_hotkey: Option<WindowsHotkey>,
     /// Labs › Meeting shortcut, while Meetings and the lab are on and bound.
@@ -190,6 +192,9 @@ impl WindowsDictationConfig {
                 .map(WindowsHotkey::from),
             second_dictation_hotkey: settings
                 .active_second_dictation_hotkey()
+                .map(WindowsHotkey::from),
+            workbuddy_hotkey: settings
+                .active_workbuddy_hotkey()
                 .map(WindowsHotkey::from),
             model_switch_hotkey: settings
                 .active_model_switch_hotkey()
@@ -709,11 +714,12 @@ pub fn run(
                 // microphone's does. A failed stream keeps its backoff, but
                 // the press asks for the microphone now.
                 HotkeyAction::Start if phase.is_idle() => {
-                    // Labs › WorkBuddy voice control: bring WorkBuddy forward
-                    // and focus its chat input so the transcript pastes there
-                    // on release. Fire-and-forget on its own thread; the UIA
-                    // walk must not stall this capture loop.
-                    if crate::labs::workbuddy_voice_control() {
+                    // Labs › WorkBuddy voice control: only the dedicated
+                    // WorkBuddy shortcut focuses WorkBuddy's input. The main
+                    // dictation shortcut keeps its normal behaviour. Fire-
+                    // and-forget on its own thread; the UIA walk must not
+                    // stall this capture loop.
+                    if flavour == crate::dictation::DictationFlavour::Workbuddy {
                         crate::windows::workbuddy::focus_async(
                             crate::windows::workbuddy::DEFAULT_WINDOW_TITLE.to_string(),
                         );

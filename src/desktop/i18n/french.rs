@@ -1502,4 +1502,5 @@ const TRANSLATIONS: &[(&str, &str)] = &[
     ("Suggested", "Suggestions"),
     ("Recent", "Récents"),
     ("Search sessions…", "Rechercher des sessions…"),
+    ("Automatic updates", "Mises à jour automatiques"),
 ];

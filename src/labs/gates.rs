@@ -223,7 +223,7 @@ pub fn keep_on_clipboard() -> bool {
 /// WorkBuddy voice control: focus WorkBuddy's chat input when a dictation
 /// shortcut starts, so the transcript pastes there on release (Windows; read
 /// as each shortcut capture starts).
-#[cfg_attr(not(target_os = "windows"), allow(dead_code))]
+#[allow(dead_code)]
 pub fn workbuddy_voice_control() -> bool {
     feature_on(Feature::WorkbuddyVoiceControl)
 }
