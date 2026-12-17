@@ -1503,4 +1503,5 @@ const TRANSLATIONS: &[(&str, &str)] = &[
     ("Recent", "Recentes"),
     ("Search sessions…", "Buscar sessões…"),
     ("Automatic updates", "Atualizações automáticas"),
+    ("WorkBuddy input box not found", "Campo de entrada do WorkBuddy não encontrado"),
 ];

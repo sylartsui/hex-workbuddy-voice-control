@@ -689,6 +689,14 @@ pub fn run(
             } else {
                 None
             };
+            // A WorkBuddy hold's HUD notice lives only as long as its key.
+            // Every way a capture ends (release, cancel, toggle's second
+            // press, a short tap discarded while pending) goes through a
+            // Finish/Cancel action, so take the notice down here for all of
+            // them. `release` is a no-op unless a WorkBuddy hold is active.
+            if matches!(action, HotkeyAction::Finish | HotkeyAction::Cancel) {
+                crate::windows::workbuddy::release();
+            }
             match action {
                 // A client's dictation records: the shortcut and `hex
                 // dictation` neither start nor end anything.
@@ -720,6 +728,7 @@ pub fn run(
                     // and-forget on its own thread; the UIA walk must not
                     // stall this capture loop.
                     if flavour == crate::dictation::DictationFlavour::Workbuddy {
+                        crate::windows::workbuddy::press();
                         crate::windows::workbuddy::focus_async(
                             crate::windows::workbuddy::DEFAULT_WINDOW_TITLE.to_string(),
                         );

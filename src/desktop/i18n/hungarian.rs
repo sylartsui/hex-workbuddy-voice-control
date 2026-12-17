@@ -1492,4 +1492,5 @@ const TRANSLATIONS: &[(&str, &str)] = &[
     ("Recent", "Legutóbbi"),
     ("Search sessions…", "Munkamenetek keresése…"),
     ("Automatic updates", "Automatikus frissítések"),
+    ("WorkBuddy input box not found", "A WorkBuddy beviteli mezője nem található"),
 ];

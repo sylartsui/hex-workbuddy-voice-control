@@ -1130,4 +1130,5 @@ pub(super) const TRANSLATIONS: &[(&str, [&str; 6])] = &[
     ("Recent", ["Ostatnie", "最近", "最近", "Zuletzt", "Recientes", "Нещодавні"]),
     ("Search sessions…", ["Szukaj sesji…", "搜索会话…", "セッションを検索…", "Sitzungen suchen…", "Buscar sesiones…", "Шукати сесії…"]),
     ("Automatic updates", ["Automatyczne aktualizacje", "自动更新", "自動更新", "Automatische Updates", "Actualizaciones automáticas", "Автоматичні оновлення"]),
+    ("WorkBuddy input box not found", ["Nie znaleziono pola WorkBuddy", "找不到 WorkBuddy 输入框", "WorkBuddy の入力欄が見つかりません", "WorkBuddy-Eingabefeld nicht gefunden", "No se encuentra el campo de WorkBuddy", "Поле введення WorkBuddy не знайдено"]),
 ];

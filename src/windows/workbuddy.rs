@@ -8,6 +8,7 @@
 //! found as a wide Edit element in the left half of the WorkBuddy window and
 //! focused with `SetFocus`.
 
+use std::sync::Mutex;
 use std::thread;
 use std::time::Duration;
 
@@ -29,41 +30,66 @@ use windows::core::BOOL;
 /// the `labs.workbuddy_window_title` settings key.
 pub(crate) const DEFAULT_WINDOW_TITLE: &str = "WorkBuddy";
 
+/// The notice shown beside the recording HUD when WorkBuddy's input box can't
+/// be found. Short and plain, so it reads at a glance while the key is held.
+const INPUT_NOT_FOUND_NOTICE: &str = "WorkBuddy input box not found";
+
+/// Whether the WorkBuddy shortcut is currently held. The UIA walk runs on a
+/// worker thread and can finish after the key is already up: a late failure
+/// must not put a notice on screen that nothing will dismiss. The dictation
+/// loop sets this on press and clears it on release/cancel.
+static HELD: Mutex<bool> = Mutex::new(false);
+
+fn held() -> std::sync::MutexGuard<'static, bool> {
+    HELD.lock().unwrap_or_else(|error| error.into_inner())
+}
+
+/// Marks the dedicated WorkBuddy shortcut as held down. Called on the
+/// dictation loop when its Start action begins.
+pub(crate) fn press() {
+    *held() = true;
+}
+
+/// Marks the shortcut as released and takes down the notice if it is still
+/// up. Called on the dictation loop for every Finish/Cancel, so the notice
+/// lives exactly as long as the key is held.
+pub(crate) fn release() {
+    // Only a held WorkBuddy shortcut owns this notice. Leaving other
+    // shortcuts' Finish/Cancel alone avoids taking down an unrelated notice
+    // (e.g. a cancel confirmation) on every dictation.
+    if !*held() {
+        return;
+    }
+    *held() = false;
+    crate::rune_ui::live_text::dismiss_failure();
+}
+
 /// Spawns the focus work on its own thread so a slow UIA walk never stalls the
 /// dictation loop. The short delay is covered by the person starting to speak
 /// before they release the shortcut. When the window or its input box can't
-/// be found, tells the user with a message box instead of failing silently.
+/// be found, a one-line notice appears beside the recording HUD — same theme,
+/// no button — and disappears as soon as the shortcut is released.
 pub(crate) fn focus_async(window_title: String) {
     thread::spawn(move || {
         if focus(&window_title).is_none() {
-            notify_input_not_found(&window_title);
+            notify_input_not_found();
         }
     });
 }
 
-/// A Windows message box telling the user why their WorkBuddy dictation had
-/// nowhere to land. Kept on the worker thread: it must never block the
-/// dictation loop, and its strings are plain UTF-16 that outlive the call.
-fn notify_input_not_found(window_title: &str) {
-    use windows::Win32::UI::WindowsAndMessaging::{MB_ICONWARNING, MB_OK, MessageBoxW};
-    let wide = |text: &str| {
-        text.encode_utf16()
-            .chain(std::iter::once(0))
-            .collect::<Vec<u16>>()
-    };
-    let title = wide("Hex - WorkBuddy voice control");
-    let text = wide(&format!(
-        "Couldn't find the {window_title} input box.\n\nOpen WorkBuddy and make sure its chat input is visible, then try again."
-    ));
-    // SAFETY: both strings are NUL-terminated UTF-16 buffers that live for the call.
-    unsafe {
-        MessageBoxW(
-            None,
-            windows::core::PCWSTR(text.as_ptr()),
-            windows::core::PCWSTR(title.as_ptr()),
-            MB_OK | MB_ICONWARNING,
-        );
+/// Shows the failure notice on the live-text plate beside the HUD. It uses
+/// hex's own notice channel, so it shares the HUD's look and screen and needs
+/// no button: [`release`] takes it down on shortcut release. A notice arriving
+/// after release is dropped — there is no longer a hold to attach it to.
+fn notify_input_not_found() {
+    if !*held() {
+        return;
     }
+    // A generous fallback lifetime; the normal exit is `release` on key-up.
+    crate::rune_ui::live_text::show_notice(
+        crate::desktop::i18n::tr(INPUT_NOT_FOUND_NOTICE).to_owned(),
+        Duration::from_secs(30),
+    );
 }
 
 /// Brings WorkBuddy forward and puts the text caret in its chat input.

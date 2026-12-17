@@ -1492,4 +1492,5 @@ const TRANSLATIONS: &[(&str, &str)] = &[
     ("Recent", "Son kullanılanlar"),
     ("Search sessions…", "Oturumlarda ara…"),
     ("Automatic updates", "Otomatik güncellemeler"),
+    ("WorkBuddy input box not found", "WorkBuddy giriş kutusu bulunamadı"),
 ];
