@@ -1,3 +1,31 @@
+# Hex — WorkBuddy 语音控制分支
+
+> **说明：这是一个非官方的个人 fork，不是原作者维护的版本。** 在原版 Hex 的基础上增加了一个实验性功能，供有需要的人下载使用。原项目与协议见文末。
+
+## 这个分支增加了什么
+
+在 Hex 原有的本地语音听写能力之上，增加了一个实验性的 **WorkBuddy 语音控制**功能：
+
+- 在 `Labs` 设置中新增开关 **WorkBuddy voice control**（默认关闭），开启后生效。
+- 为该功能单独配置了一个听写快捷键（在设置中录制），**不占用原版的听写快捷键**。
+- 按下该快捷键时，先用 Windows UI Automation 找到 WorkBuddy 的输入框并把光标放进去，随后执行 Hex 的语音识别；松开即完成听写。定位输入框不依赖屏幕坐标，副屏同样可用。
+- 找不到 WorkBuddy 输入框时，会在语音提示条旁显示一条同风格的简短提示（无确定按钮，松开快捷键自动消失）。
+- 自动更新默认关闭，且构建中带有本地构建标记，不会被官方更新覆盖。
+
+版本号：`3.8.1.ST`。
+
+## 下载
+
+Windows 可直接运行的版本见本仓库 [Releases](https://github.com/sylartsui/hex-workbuddy-voice-control/releases) 页面，下载 zip 解压后运行 `hex.exe` 即可。源码也在此仓库，可自行构建。
+
+## 致谢
+
+本项目基于 Christopher Langton 的原作 [anomalyco/hex](https://github.com/anomalyco/hex) 修改，保留原作者的 MIT 协议与版权声明。感谢原作者提供了如此出色的本地语音听写工具。
+
+---
+
+以下为原项目 README：
+
 # Hex
 
 <a href="https://opencode.ai"><picture><source media="(prefers-color-scheme: dark)" srcset="https://opencode.ai/brand/badges/opencode-built-with-g-dark-20.svg"><img alt="Built with OpenCode" src="https://opencode.ai/brand/badges/opencode-built-with-g-light-20.svg" height="20" /></picture></a>
