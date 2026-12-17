@@ -84,20 +84,39 @@ impl Plate {
 struct FailureNotice {
     message: Option<String>,
     expires_at: Option<Instant>,
+    /// A hold notice belongs to the capture that is *starting*: the WorkBuddy
+    /// "input box not found" line is raised on shortcut press, before the
+    /// HUD's `Started` event. That event's `capture_started()` must leave this
+    /// notice alone; only the shortcut release (or its own deadline) takes it
+    /// down. Ordinary failure notices are still cleared at capture start.
+    hold: bool,
 }
 
 impl FailureNotice {
     /// Replaces any notice with `message` until `visible` from `now`;
-    /// returns the new deadline.
-    fn show(&mut self, message: String, now: Instant, visible: Duration) -> Instant {
+    /// returns the new deadline. `hold` marks a notice tied to a still-held
+    /// shortcut that a capture start must not dismiss.
+    fn show(&mut self, message: String, now: Instant, visible: Duration, hold: bool) -> Instant {
         self.message = Some(message);
+        self.hold = hold;
         let deadline = now + visible;
         self.expires_at = Some(deadline);
         deadline
     }
 
-    /// A new capture dismisses the notice at once; whether one was showing.
+    /// A new capture dismisses an ordinary notice at once; a hold notice
+    /// raised for this very capture survives.
     fn capture_started(&mut self) -> bool {
+        if self.hold {
+            return false;
+        }
+        self.expires_at = None;
+        self.message.take().is_some()
+    }
+
+    /// Unconditionally takes a notice down, hold or not (shortcut release).
+    fn dismiss_all(&mut self) -> bool {
+        self.hold = false;
         self.expires_at = None;
         self.message.take().is_some()
     }
@@ -108,6 +127,7 @@ impl FailureNotice {
             return false;
         }
         self.expires_at = None;
+        self.hold = false;
         self.message.take().is_some()
     }
 }
@@ -175,6 +195,7 @@ static PLACE: OnceLock<Place> = OnceLock::new();
 static NOTICE: Mutex<FailureNotice> = Mutex::new(FailureNotice {
     message: None,
     expires_at: None,
+    hold: false,
 });
 
 /// The timer thread's queue: each newer notice's deadline supersedes the
@@ -270,21 +291,30 @@ pub(crate) fn install<S: 'static>(app: &mut rune::App<S>, place: Place) {
 /// capture starts.
 pub(crate) fn show_failure(message: &str) {
     let message = crate::desktop::activity::failure_explanation(message);
-    show_for(&message, FAILURE_VISIBLE);
+    show_for(&message, FAILURE_VISIBLE, false);
 }
 
 /// Shows `message` on the same plate for `visible`, so a first cancel press
 /// says the next one discards the dictation.
 pub(crate) fn show_notice(message: String, visible: Duration) {
-    show_for(&message, visible);
+    show_for(&message, visible, false);
 }
 
-fn show_for(message: &str, visible: Duration) {
+/// Shows `message` as a hold notice tied to a key that is currently down.
+/// Unlike a plain notice it survives the HUD's `capture_started()`, which fires
+/// as this capture begins; only [`dismiss_failure`] on key release or its own
+/// deadline takes it down. Used by the WorkBuddy "input box not found" line,
+/// raised on press before the capture's Started event.
+pub(crate) fn show_hold_notice(message: String, visible: Duration) {
+    show_for(&message, visible, true);
+}
+
+fn show_for(message: &str, visible: Duration, hold: bool) {
     let (Some(overlay), Some(place)) = (LIVE.get(), PLACE.get().copied()) else {
         return;
     };
     let message = message.to_owned();
-    let deadline = notice().show(message.clone(), Instant::now(), visible);
+    let deadline = notice().show(message.clone(), Instant::now(), visible, hold);
     schedule(deadline);
     let handle = overlay.clone();
     overlay.update(move |plate, tx| {
@@ -299,18 +329,22 @@ fn show_for(message: &str, visible: Duration) {
 }
 
 /// Hides a failure notice at once when a new capture starts; live words
-/// already on the plate stay.
+/// already on the plate stay. A hold notice raised for this very capture is
+/// kept: its key is still down.
 pub(crate) fn capture_started() {
-    dismiss_notice();
+    dismiss_notice(FailureNotice::capture_started);
 }
 
-/// Hides a failure notice at once, as a confirmed cancel does.
+/// Hides a failure notice at once, as a confirmed cancel or a shortcut
+/// release does. Takes down a hold notice too: the hold is over.
 pub(crate) fn dismiss_failure() {
-    dismiss_notice();
+    dismiss_notice(FailureNotice::dismiss_all);
 }
 
-fn dismiss_notice() {
-    let cleared = { notice().capture_started() };
+/// Takes down a notice with `clear`, then clears the plate when nothing
+/// remains. `capture_started` keeps hold notices; `dismiss_failure` does not.
+fn dismiss_notice(clear: fn(&mut FailureNotice) -> bool) {
+    let cleared = { clear(&mut notice()) };
     if !cleared {
         return;
     }
@@ -508,6 +542,7 @@ mod tests {
             "No microphone is available. Connect a microphone.".into(),
             start,
             FAILURE_VISIBLE,
+            false,
         );
         assert_eq!(
             notice.message.as_deref(),
@@ -522,7 +557,7 @@ mod tests {
     fn a_new_capture_dismisses_a_failure_notice_at_once() {
         let start = Instant::now();
         let mut notice = FailureNotice::default();
-        let deadline = notice.show("Could not open microphone".into(), start, FAILURE_VISIBLE);
+        let deadline = notice.show("Could not open microphone".into(), start, FAILURE_VISIBLE, false);
         assert!(notice.capture_started());
         assert_eq!(notice.message, None);
         assert!(!notice.capture_started());
@@ -533,14 +568,37 @@ mod tests {
     }
 
     #[test]
+    fn a_hold_notice_survives_capture_start_but_falls_on_release() {
+        let start = Instant::now();
+        let mut notice = FailureNotice::default();
+        let _ = notice.show(
+            "WorkBuddy input box not found".into(),
+            start,
+            Duration::from_secs(30),
+            true,
+        );
+        // The capture's Started event fires after the WorkBuddy press that
+        // raised this notice; it must not take the notice down.
+        assert!(
+            !notice.capture_started(),
+            "a hold notice survives capture_started"
+        );
+        assert_eq!(notice.message.as_deref(), Some("WorkBuddy input box not found"));
+        // Releasing the shortcut ends the hold and takes it down.
+        assert!(notice.dismiss_all());
+        assert_eq!(notice.message, None);
+    }
+
+    #[test]
     fn only_a_notices_own_deadline_dismisses_it() {
         let start = Instant::now();
         let mut notice = FailureNotice::default();
-        let older = notice.show("first".into(), start, FAILURE_VISIBLE);
+        let older = notice.show("first".into(), start, FAILURE_VISIBLE, false);
         let newer = notice.show(
             "second".into(),
             start + Duration::from_secs(1),
             FAILURE_VISIBLE,
+            false,
         );
         assert!(!notice.expire(older, start + FAILURE_VISIBLE));
         assert_eq!(notice.message.as_deref(), Some("second"));

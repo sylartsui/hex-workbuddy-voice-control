@@ -86,7 +86,9 @@ fn notify_input_not_found() {
         return;
     }
     // A generous fallback lifetime; the normal exit is `release` on key-up.
-    crate::rune_ui::live_text::show_notice(
+    // This is a hold notice: raised on press, before the capture's HUD
+    // `Started`, so it must survive that capture's `capture_started()`.
+    crate::rune_ui::live_text::show_hold_notice(
         crate::desktop::i18n::tr(INPUT_NOT_FOUND_NOTICE).to_owned(),
         Duration::from_secs(30),
     );
